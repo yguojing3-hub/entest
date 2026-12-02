@@ -1,0 +1,10 @@
+{
+  "name": "cet-vocab-exam",
+  "version": "2.0.0",
+  "private": true,
+  "description": "四六级核心词汇限时测试系统（学生答题 + 教师成绩后台）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

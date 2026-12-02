@@ -1,0 +1,24 @@
+[Unit]
+Description=CET Vocabulary Exam Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/cet-exam
+Environment=NODE_ENV=production
+Environment=PORT=8080
+# 正式部署前请把下面的密码改掉
+Environment=ADMIN_PASSWORD=change-this-password
+ExecStart=/usr/bin/node /opt/cet-exam/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

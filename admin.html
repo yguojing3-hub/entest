@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>成绩管理 · 四六级核心词汇测试</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E5%B8%88%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">师</div>
+      <div class="brand-text">
+        <span class="brand-title">成绩管理后台</span>
+        <span class="brand-sub">TEACHER CONSOLE</span>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span id="status-pill" class="pill hidden"><span class="dot"></span><span id="status-text">已连接</span></span>
+      <a href="index.html" class="btn btn-sm btn-ghost">学生端</a>
+      <button id="btn-logout" class="btn btn-sm hidden" type="button">退出登录</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- 登录 -->
+  <section id="view-login" class="login-wrap">
+    <div class="card login-card">
+      <h1>教师登录</h1>
+      <p class="sub">查看全班交卷情况、正确率与个人成绩</p>
+
+      <div id="login-hint" class="banner banner-err hidden"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="in-pass">管理密码</label>
+          <input id="in-pass" type="password" placeholder="请输入管理密码" autocomplete="current-password" />
+        </div>
+        <button id="btn-login" class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:6px">进入后台</button>
+      </form>
+      <p class="login-note">
+        默认密码 <b>admin123</b>，正式使用前请修改（server.js 顶部的 ADMIN_PASSWORD，
+        或启动时设置环境变量）。密码仅用于后台查看，学生端无需登录。
+      </p>
+    </div>
+    <p id="login-tip" style="text-align:center;margin-top:16px;font-size:12.5px;color:var(--muted-2)">
+      请先双击 <b>启动考试系统.bat</b>，再通过 <b>http://localhost:8080/admin</b> 打开本页
+    </p>
+  </section>
+
+  <!-- 后台 -->
+  <section id="view-dash" class="hidden">
+    <div class="admin-top">
+      <div class="admin-title">
+        <h1>四六级核心词汇测试 · 成绩单</h1>
+        <p id="dash-sub">等待加载…</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btn-refresh" class="btn btn-sm" type="button">刷新</button>
+        <button id="btn-session" class="btn btn-sm" type="button">结束本场考试</button>
+        <button id="btn-csv" class="btn btn-sm btn-primary" type="button">导出 Excel</button>
+        <button id="btn-clear" class="btn btn-sm btn-danger" type="button">清空数据</button>
+      </div>
+    </div>
+
+    <div id="share-box" class="share-box hidden">
+      <div class="share-main">
+        <div>
+          <b>学生答题地址</b><code id="share-url">—</code><span id="share-iface" class="share-iface"></span>
+        </div>
+        <div class="share-btns">
+          <button id="btn-open" class="btn btn-xs" type="button">打开学生端</button>
+          <button id="btn-copy" class="btn btn-xs" type="button">复制地址</button>
+        </div>
+      </div>
+      <div id="share-alt" class="share-alt hidden"></div>
+    </div>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <div class="kpi-grid">
+      <div class="card kpi">
+        <div class="k">已交卷人数</div>
+        <div id="kpi-count" class="v">0<small>人</small></div>
+        <div id="kpi-count-d" class="d">实时统计</div>
+      </div>
+      <div class="card kpi">
+        <div class="k">平均得分</div>
+        <div id="kpi-avg" class="v">0<small>分</small></div>
+        <div id="kpi-avg-d" class="d">满分 100 分</div>
+      </div>
+      <div class="card kpi">
+        <div class="k">平均正确率</div>
+        <div id="kpi-acc" class="v">0<small>%</small></div>
+        <div id="kpi-acc-d" class="d">200 题 / 人</div>
+      </div>
+      <div class="card kpi">
+        <div class="k">及格率（≥60 分）</div>
+        <div id="kpi-pass" class="v">0<small>%</small></div>
+        <div id="kpi-pass-d" class="d">最高分 0 分</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="in-search" type="text" placeholder="搜索姓名…" />
+      </div>
+      <span id="table-hint" class="tag">共 0 条记录</span>
+    </div>
+
+    <div class="card table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:56px">排名</th>
+            <th>姓名</th>
+            <th class="sortable" data-key="score" style="width:110px">得分 <span class="arrow">↓</span></th>
+            <th class="sortable" data-key="accuracy" style="width:150px">正确率 <span class="arrow">↓</span></th>
+            <th class="sortable" data-key="durationSec" style="width:100px">用时 <span class="arrow">↓</span></th>
+            <th style="width:80px">切屏</th>
+            <th class="sortable" data-key="submittedAt" style="width:110px">交卷时间 <span class="arrow">↓</span></th>
+            <th style="width:110px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="empty hidden">
+        <div class="big">📋</div>
+        还没有学生交卷，学生提交后会实时出现在这里
+      </div>
+    </div>
+
+    <div class="card dist">
+      <h3>分数分布</h3>
+      <div id="dist-rows" class="dist-rows"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 详情 -->
+<div id="modal-detail" class="overlay hidden">
+  <div class="modal" style="max-width:640px">
+    <h3 id="detail-title">答题详情</h3>
+    <p id="detail-sub" style="margin-bottom:12px"></p>
+    <div id="detail-list" class="detail-list"></div>
+    <div class="modal-actions">
+      <button id="detail-close" class="btn" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认 -->
+<div id="modal-confirm" class="overlay hidden">
+  <div class="modal">
+    <h3 id="confirm-title">确认操作</h3>
+    <p id="confirm-msg"></p>
+    <div class="modal-actions">
+      <button id="confirm-cancel" class="btn" type="button">取消</button>
+      <button id="confirm-ok" class="btn btn-primary" type="button">确认</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>

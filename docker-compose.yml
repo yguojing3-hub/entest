@@ -1,0 +1,13 @@
+services:
+  exam:
+    build: .
+    image: cet-vocab-exam:latest
+    container_name: cet-exam
+    restart: unless-stopped
+    ports:
+      - "80:8080"          # 服务器 80 端口 -> 容器 8080；改端口就改左边
+    environment:
+      ADMIN_PASSWORD: "change-this-password"   # 正式使用前务必修改
+      PORT: "8080"
+    volumes:
+      - ./data:/app/data   # 成绩数据持久化，删容器不丢
